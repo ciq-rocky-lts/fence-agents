@@ -57,7 +57,7 @@
 Name: fence-agents
 Summary: Set of unified programs capable of host isolation ("fencing")
 Version: 4.10.0
-Release: 86%{?alphatag:.%{alphatag}}.1%{?dist}.11
+Release: 86%{?alphatag:.%{alphatag}}.2%{?dist}.11
 License: GPLv2+ and LGPLv2+
 URL: https://github.com/ClusterLabs/fence-agents
 Source0: https://fedorahosted.org/releases/f/e/fence-agents/%{name}-%{version}.tar.gz
@@ -264,6 +264,14 @@ Patch2003: RHEL-139799-fix-bundled-urllib3-CVE-2025-66471.patch
 Patch2004: RHEL-146344-ibm-3-fix-bundled-urllib3-CVE-2025-66471.patch
 # CVE-2025-66471 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/src-rhel/rpms/fence-agents/-/raw/c9s/SOURCES/RHEL-146344-kubevirt-3-fix-bundled-urllib3-CVE-2025-66471.patch
 Patch2005: RHEL-146344-kubevirt-3-fix-bundled-urllib3-CVE-2025-66471.patch
+# CVE-2026-59886 - adapted from github.com: https://github.com/pyasn1/pyasn1/commit/e60c691cb91addb8fcefa2f537e85ede6fb1e886.patch (paths re-rooted from the repository root to kubevirt)
+Patch2006: RHEL-217926-1-kubevirt-fix-bundled-pyasn1-CVE-2026-59886.patch
+# CVE-2026-59886 - adapted from github.com: https://github.com/pyasn1/pyasn1/commit/e60c691cb91addb8fcefa2f537e85ede6fb1e886.patch (paths re-rooted from the repository root to google)
+Patch2007: RHEL-217926-2-google-fix-bundled-pyasn1-CVE-2026-59886.patch
+# CVE-2026-118669 - adapted from github.com: https://github.com/oauthlib/oauthlib/pull/920.patch (relative to the source it re-anchors its removed line `- elif not hasattr(request.client, 'client_id'):` to this baseline's `- if not hasattr(request.client, 'client_id'):`)
+Patch2008: fence-agents-4.10.0-CVE-2026-118669.patch
+# CVE-2026-118669 - adapted from github.com: https://github.com/oauthlib/oauthlib/pull/920.patch (relative to the source it re-anchors its removed line `- elif not hasattr(request.client, 'client_id'):` to this baseline's `- if not hasattr(request.client, 'client_id'):`)
+Patch2009: fence-agents-4.10.0-CVE-2026-118669-azure.patch
 
 %global supportedagents amt_ws apc apc_snmp bladecenter brocade cisco_mds cisco_ucs compute drac5 eaton_snmp emerson eps evacuate hpblade ibmblade ibm_powervs ibm_vpc ifmib ilo ilo_moonshot ilo_mp ilo_ssh intelmodular ipdu ipmilan kdump kubevirt lpar mpath redfish rhevm rsa rsb sbd scsi vmware_rest vmware_soap wti
 %ifarch x86_64
@@ -502,12 +510,20 @@ rm -rf kubevirt/rsa*
 pushd support
 /usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=2 < %{PATCH1000}
 /usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2005}
+echo 'Patch #2006 (RHEL-217926-1-kubevirt-fix-bundled-pyasn1-CVE-2026-59886.patch):'
+/usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2006}
+echo 'Patch #2008 (fence-agents-4.10.0-CVE-2026-118669.patch):'
+/usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2008}
 
 %ifarch x86_64
 /usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=2 < %{PATCH2000}
 /usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=2 < %{PATCH2001}
 /usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2002}
 /usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2003}
+echo 'Patch #2007 (RHEL-217926-2-google-fix-bundled-pyasn1-CVE-2026-59886.patch):'
+/usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2007}
+echo 'Patch #2009 (fence-agents-4.10.0-CVE-2026-118669-azure.patch):'
+/usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2009}
 %endif
 %ifarch ppc64le
 /usr/bin/patch --no-backup-if-mismatch -p1 --fuzz=0 < %{PATCH2004}
@@ -1559,6 +1575,10 @@ are located on corosync cluster nodes.
 %endif
 
 %changelog
+* Mon Dec 07 2026 pmp <packager@ciq.com> - 4.10.0-86.2.11
+- Fix CVE-2026-59886
+- Fix CVE-2026-118669
+
 * Sat Nov 14 2026 pmp <packager@ciq.com> - 4.10.0-86.1.11
 - Fix CVE-2025-66471
 - Fix CVE-2025-66471
